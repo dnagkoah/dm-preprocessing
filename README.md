@@ -1,8 +1,8 @@
 # Đồ án Tiền xử lý dữ liệu — Data Mining and Applications
 
 - **Sinh viên:** Nguyễn Hoàng Đăng Khoa
-- **MSSV:** `<MSSV>`
-- **Cuốn book đã xuất bản:** `<link GitHub Pages>`
+- **MSSV:** 24127187
+- **Cuốn book đã xuất bản:** <https://dnagkoah.github.io/dm-preprocessing/>
 - **Đề bài:** <https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/preprocessing/>
 
 ## Tập dữ liệu
