@@ -1,0 +1,57 @@
+# Đồ án Tiền xử lý dữ liệu — Data Mining and Applications
+
+- **Sinh viên:** Nguyễn Hoàng Đăng Khoa
+- **MSSV:** `<MSSV>`
+- **Cuốn book đã xuất bản:** `<link GitHub Pages>`
+- **Đề bài:** <https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/preprocessing/>
+
+## Tập dữ liệu
+
+| Phần | Dạng | Tập dữ liệu | Quy mô | Nguồn |
+|---|---|---|---|---|
+| (a) | Bảng | Hotel Booking Demand | 119.390 dòng × 32 cột, nhãn `is_canceled`; cột `agent` thiếu 13,7%, `company` thiếu 94,3% | [Kaggle](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) |
+| (b) | Văn bản | IMDB Movie Reviews | 50.000 review (25k train / 25k test), 2 nhãn cân bằng | [Hugging Face](https://huggingface.co/datasets/stanfordnlp/imdb) |
+
+Dữ liệu thô **không** được đưa vào repository. Notebook tự tải dữ liệu bằng `kagglehub` và `datasets`; không cần tài khoản Kaggle hay Hugging Face.
+
+## Cấu trúc
+
+```text
+├── README.md
+├── requirements.txt              # phiên bản cụ thể của các thư viện
+├── .github/workflows/deploy.yml  # build và xuất bản book lên GitHub Pages
+├── book/                         # nguồn của Jupyter Book
+│   ├── myst.yml                  # cấu hình book và mục lục
+│   ├── index.md
+│   ├── 01_EDA_tabular.ipynb
+│   ├── 02_preprocessing_tabular.ipynb
+│   ├── 03_EDA_text.ipynb
+│   ├── 04_preprocessing_text.ipynb
+│   └── report.md
+└── data/
+    ├── raw/                      # dữ liệu tải về (không commit)
+    └── processed/                # dữ liệu sau tiền xử lý (không commit)
+```
+
+## Cài đặt môi trường
+
+Yêu cầu: Python 3.12, Node.js ≥ 22 (để build book).
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    |    Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Chạy notebook và build book
+
+1. Chạy lần lượt các notebook trong `book/` (Restart & Run All) để sinh kết quả.
+2. Build book:
+
+```bash
+cd book
+jupyter-book build --html        # kết quả ở book/_build/html
+jupyter-book start               # hoặc xem trực tiếp tại http://localhost:3000
+```
+
+Notebook được commit kèm output. Khi push lên nhánh `main`, GitHub Actions build HTML từ các output này và xuất bản lên GitHub Pages; CI không chạy lại notebook.
