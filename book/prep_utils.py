@@ -175,8 +175,8 @@ def knee_point(values):
     """Chỉ số điểm khuỷu của đường cong tăng dần: điểm xa nhất so với đoạn nối hai đầu mút."""
     y = np.sort(np.asarray(values, dtype=float))
     x = np.arange(len(y))
-    p1, p2 = np.array([0, y[0]]), np.array([x[-1], y[-1]])
-    d = np.abs(np.cross(p2 - p1, np.column_stack([x, y]) - p1)) / np.linalg.norm(p2 - p1)
+    dx, dy = x[-1] - x[0], y[-1] - y[0]
+    d = np.abs(dx * (y - y[0]) - dy * (x - x[0])) / np.hypot(dx, dy)  # khoảng cách tới đường thẳng nối hai đầu mút
     return int(np.argmax(d)), y
 
 
@@ -194,4 +194,5 @@ if __name__ == "__main__":
     enc = BinaryEncoder().fit(pd.DataFrame({"c": list("abcde")}))
     assert enc.transform(pd.DataFrame({"c": ["a", "e", "z"]})).tolist() == [[0, 0, 1], [1, 0, 1], [0, 0, 0]]
     assert np.isinf(vif(np.column_stack([data, data[:, 0] + data[:, 1]]))).all()
+    assert knee_point([1] * 90 + list(range(2, 12)))[0] == 89
     print("prep_utils self-check OK")
