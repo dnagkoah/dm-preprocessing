@@ -31,8 +31,7 @@ Một số kỹ thuật do đề bài nêu tên cần thư viện ngoài danh s�
 |---|---|---|
 | `umap-learn` | UMAP (mục 2.5) | Đề nêu UMAP cho dữ liệu lớn |
 | `tokenizers` | BPE (mục 4.2) | Đề nêu thư viện này |
-| `gensim` | Word2Vec (mục 4.5) | Đề yêu cầu Word2Vec huấn luyện trên tập dữ liệu |
 | `sentence-transformers`, `torch` | Sentence Transformer (mục 4.6) | Đề nêu thư viện này |
 | `wordcloud` | Word cloud (mục 3.3) | Đề yêu cầu vẽ word cloud |
 
-Hai kỹ thuật **không có trong thư viện được phép** nên được **tự cài đặt** trong `book/prep_utils.py` và có kiểm tra: **Little's MCAR test** và **Binary Encoding** (cùng Frequency Encoder, Cramér's V, VIF).
+Ba kỹ thuật **không có trong thư viện được phép** nên được **tự cài đặt** và có kiểm tra: **Little's MCAR test** và **Binary Encoding** trong `book/prep_utils.py` (cùng Frequency Encoder, Cramér's V, VIF), và **Word2Vec skip-gram** bằng PyTorch trong `book/word2vec_torch.py`.

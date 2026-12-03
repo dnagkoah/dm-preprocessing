@@ -1,6 +1,5 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 datasets==5.2.0
-gensim==4.4.0
 imbalanced-learn==0.14.2
 ipykernel==7.4.0
 jupyter-book==2.2.0

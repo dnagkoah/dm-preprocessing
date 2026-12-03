@@ -212,7 +212,7 @@ Không phương pháp gộp từ nào cải thiện F1, dù Snowball giảm từ
 | TF-IDF 1-gram | 46.858 | 99,70% | 0,065 / 0,062 | 0,003 | 0,8938 |
 | **TF-IDF 1–2-gram** | 429.668 | 99,93% | 0,023 / 0,022 | 0,001 | **0,8974** |
 | TF-IDF 1–3-gram | 908.409 | 99,95% | 0,015 / 0,014 | 0,001 | 0,8956 |
-| Word2Vec (trung bình) | 100 | 0% | 0,961 / 0,958 | 0,055 | 0,8348 |
+| Word2Vec (trung bình, tự cài bằng PyTorch) | 100 | 0% | 0,936 / 0,931 | 0,058 | 0,8686 |
 
 Silhouette gần 0 ở mọi biểu diễn, nhưng F1 vẫn khoảng 0,89: cảm xúc nằm ở một số ít chiều mà bộ phân loại tuyến tính tìm được, còn khoảng cách toàn cục bị từ về chủ đề lấn át.
 Bigram giúp (+0,004), trigram không giúp thêm.
@@ -287,7 +287,8 @@ Với $n \approx 119.000$ (bảng) và 25.000 (văn bản), kiểm định có l
 | Kỹ thuật | Chi phí | Lợi ích |
 |---|---|---|
 | MICE so với kNN | 0,45 s so với 7–8 s (10.000 dòng) | MICE tốt hơn |
-| Lemmatization theo từ loại | ≈ 34 s (10 tiến trình) | Không cải thiện F1 |
+| Lemmatization theo từ loại | ≈ 113 s (10 tiến trình) | Không cải thiện F1 |
+| Word2Vec (PyTorch, CPU) | ≈ 16 phút | F1 0,869, kém TF-IDF (vài giây, F1 0,894) |
 | Sentence Transformer | ≈ 4,5 phút cho 12.000 review | Kém TF-IDF (vài giây) |
 | TF-IDF 1–3-gram | Số chiều gấp đôi 1–2-gram | Không cải thiện thêm |
 | RFECV | ≈ 1,5 phút | Cho kết quả gần với quy tắc 1-SE |
@@ -310,16 +311,16 @@ Mô hình đơn giản và rẻ thường **ngang hoặc tốt hơn** phương �
 ## 5.5 Hạn chế và nhận xét phê bình
 
 - **Cột còn nghi rò rỉ:** `required_car_parking_spaces`, `booking_changes`, `country` được giữ trong kết quả chính vì không đủ bằng chứng để loại. Đây là hạn chế lớn nhất của phần (a); mục 2.8 cho thấy chênh lệch tới 0,066 F1.
-- **Tính tất định:** chạy lại toàn bộ từ bản sao mới của repository cho cùng kết quả, trừ thời gian chạy và Word2Vec đa luồng (dao động ở chữ số thập phân thứ ba).
+- **Tính tất định:** chạy lại toàn bộ từ bản sao mới của repository cho cùng kết quả, trừ thời gian chạy. Word2Vec tự cài bằng PyTorch cho cùng loss và cùng danh sách từ lân cận giữa hai lần huấn luyện, F1 chỉ lệch ở chữ số thập phân thứ tư.
 - **Mẫu con:** nhiều thí nghiệm nặng chạy trên mẫu con có seed cố định (10.000 dòng cho điền khuyết, 20.000 điểm duy nhất cho ngoại lai, 20.000 dòng cho chọn đặc trưng, 3.000–10.000 điểm cho trực quan hoá, 12.000 review cho Sentence Transformer). Kết quả có thể thay đổi với mẫu lớn hơn.
 - **Thiếu MCAR nhân tạo:** thí nghiệm điền khuyết đo độ chính xác trên MCAR nhân tạo, trong khi thiếu thật là MAR và có cấu trúc. Điểm này được xử lý bằng cách không điền số cho `agent`, `company`.
 - **Cross-validation lạc quan:** dòng trùng (đã xử lý bằng chia nhóm) và review cùng phim (chưa xử lý được vì không có mã phim) làm điểm CV cao hơn điểm thật. Chênh lệch giữa các phương án vẫn đáng tin hơn giá trị tuyệt đối.
 - **Một vài mô hình đánh giá:** HistGradientBoosting, Logistic Regression, Naive Bayes, Linear SVM. Kết luận "tiền xử lý phụ thuộc mô hình" có thể thay đổi với mô hình khác (ví dụ mạng nơ-ron).
 - **Một mô hình Sentence Transformer, không tinh chỉnh:** kết luận không áp dụng cho các mô hình lớn hơn hoặc đã tinh chỉnh trên nhãn cảm xúc.
-- **Thư viện ngoài danh sách:** UMAP, gensim, tokenizers, sentence-transformers, wordcloud, kagglehub, datasets là các thư viện đề bài nêu tên kỹ thuật hoặc cần để tải dữ liệu. Little's MCAR test và Binary Encoding được tự cài đặt vì không có trong thư viện được phép.
+- **Thư viện ngoài danh sách:** UMAP, tokenizers, sentence-transformers, wordcloud, kagglehub, datasets là các thư viện đề bài nêu tên (kỹ thuật hoặc thư viện) hoặc cần để tải dữ liệu. Little's MCAR test, Binary Encoding và Word2Vec được tự cài đặt, chỉ dùng thư viện được phép.
 - **Kiểm định ghép cặp trên 5 fold** chỉ mang tính gợi ý.
 - **Không thử lại nhiều seed** cho toàn bộ chuỗi thí nghiệm (chỉ điền khuyết lặp 3 lần); khoảng tin cậy dựa trên độ lệch chuẩn giữa các fold.
-- **Thời gian chạy:** notebook Chương 2 và Chương 4 mỗi chương chạy khoảng 17–29 phút trên CPU 16 nhân, tuỳ tải của máy. Book hiển thị output đã lưu sẵn.
+- **Thời gian chạy:** trên CPU 16 nhân, notebook Chương 2 chạy khoảng 17–29 phút và Chương 4 khoảng 39 phút, tuỳ tải của máy. Book hiển thị output đã lưu sẵn.
 
 ---
 

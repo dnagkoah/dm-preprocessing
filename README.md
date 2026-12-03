@@ -23,6 +23,9 @@ Dữ liệu thô **không** được đưa vào repository. Notebook tự tải 
 ├── book/                         # nguồn của Jupyter Book
 │   ├── myst.yml                  # cấu hình book và mục lục
 │   ├── index.md
+│   ├── hotel_data.py             # tải và làm sạch dữ liệu bảng
+│   ├── prep_utils.py             # Little's MCAR, Binary/Frequency Encoder, VIF, Cramér's V
+│   ├── word2vec_torch.py         # Word2Vec skip-gram tự cài bằng PyTorch
 │   ├── 01_EDA_tabular.ipynb
 │   ├── 02_preprocessing_tabular.ipynb
 │   ├── 03_EDA_text.ipynb
@@ -54,7 +57,7 @@ jupyter-book build --html        # kết quả ở book/_build/html
 jupyter-book start               # hoặc xem trực tiếp tại http://localhost:3000
 ```
 
-Thời gian chạy tham khảo trên CPU 16 nhân, không GPU: Chương 1 khoảng 2 phút, Chương 2 khoảng 17–29 phút, Chương 3 khoảng 1–2 phút, Chương 4 khoảng 18 phút (gồm khoảng 4,5 phút mã hoá Sentence Transformer ở lần chạy đầu, sau đó dùng bộ nhớ đệm trong `data/processed/`).
+Thời gian chạy tham khảo trên CPU 16 nhân, không GPU: Chương 1 khoảng 2 phút, Chương 2 khoảng 17–29 phút, Chương 3 khoảng 1–2 phút, Chương 4 khoảng 39 phút (gồm khoảng 16 phút huấn luyện Word2Vec và 4,5 phút mã hoá Sentence Transformer ở lần chạy đầu; embedding sau đó được lưu đệm trong `data/processed/`).
 Lần chạy đầu cần Internet để tải dữ liệu (Kaggle, Hugging Face) và mô hình `all-MiniLM-L6-v2`.
 
 Notebook được commit kèm output. Khi push lên nhánh `main`, GitHub Actions build HTML từ các output này và xuất bản lên GitHub Pages; CI không chạy lại notebook.
