@@ -1,7 +1,7 @@
 # Chương 5. Báo cáo: phân tích so sánh và thảo luận
 
 Chương này tổng hợp các so sánh có kiểm soát ở Chương 1–4, rút ra những kết luận chung, và nêu rõ giới hạn của chúng.
-Mọi con số trong chương được lấy từ các notebook (biến Python tương ứng được ghi chú ở từng bảng), không tính lại tay.
+Các con số trong chương lấy từ output của các notebook; một số bảng ghi thêm tên biến Python tương ứng.
 
 ## 5.1 Mục tiêu và dữ liệu
 
@@ -27,6 +27,7 @@ Cả hai tập đều có **cạm bẫy ẩn** mà kỹ thuật tiền xử lý 
 |---|---|---|
 | Cột rò rỉ nhãn | `reservation_status` trùng khớp 100% với nhãn; `assigned_room_type`: đổi phòng thì chỉ huỷ 5,4%, không đổi thì huỷ 41,6% | Đã loại 3 cột (mục 1.4) |
 | Dòng trùng | 31.994 bản sao (26,8%), phần lớn là booking theo đoàn | Chia ngẫu nhiên làm F1 cao ảo thêm **+0,021** (0,814 so với 0,793); phải chia theo nhóm (mục 2.0) |
+| Cột còn nghi rò rỉ | `required_car_parking_spaces` > 0 thì không booking nào bị huỷ; `booking_changes`, `country` có thể được cập nhật sau khi đặt | Giữ lại; bỏ cả ba thì F1 giảm từ 0,794 còn 0,728 (mục 2.8) |
 | Đa cộng tuyến | Tháng và tuần: $r = 0{,}995$ | Bỏ tuần; bỏ năm vì tương quan giả do cửa sổ thời gian (mục 1.8) |
 
 ### 5.2.2 Giá trị thiếu
@@ -38,13 +39,13 @@ So sánh các chiến lược điền khuyết (biến `imputation_results`, che
 
 | Chiến lược | NRMSE (↓) | Phương sai giữ lại | Thời gian (s) |
 |---|---|---|---|
-| **MICE** | **0,955 ± 0,025** | 0,908 | 0,27 |
-| kNN (k = 10) | 0,966 ± 0,015 | 0,910 | 5,4 |
-| Trung bình | 1,001 ± 0,028 | 0,896 | 0,01 |
-| kNN (k = 5) | 1,007 ± 0,013 | 0,920 | 5,4 |
-| Trung vị | 1,040 ± 0,031 | 0,904 | 0,01 |
-| kNN (k = 3) | 1,060 ± 0,015 | 0,932 | 5,4 |
-| Mode | 1,118 ± 0,033 | 0,921 | 0,01 |
+| **MICE** | **0,955 ± 0,025** | 0,908 | 0,45 |
+| kNN (k = 10) | 0,966 ± 0,015 | 0,910 | 7,4 |
+| Trung bình | 1,001 ± 0,028 | 0,896 | 0,02 |
+| kNN (k = 5) | 1,007 ± 0,013 | 0,920 | 7,9 |
+| Trung vị | 1,040 ± 0,031 | 0,904 | 0,02 |
+| kNN (k = 3) | 1,060 ± 0,015 | 0,932 | 7,3 |
+| Mode | 1,118 ± 0,033 | 0,921 | 0,02 |
 
 **So sánh và lựa chọn.** MICE tốt nhất về sai số và nhanh. Tuy vậy mọi phương pháp đều có NRMSE gần 1, tức chỉ nhỉnh hơn việc đoán bằng trung bình một chút, vì các cột số gần như không tương quan nhau (VIF tối đa của phần số là 1,58).
 kNN nhạy với $k$: $k = 3$ còn tệ hơn điền trung bình. Mode kém nhất với biến liên tục, và với biến phân loại độ chính xác của nó chỉ bằng đúng tỉ lệ của giá trị phổ biến nhất.
@@ -90,8 +91,8 @@ Các phép chuẩn hoá tuyến tính gần như không khác không chuẩn ho�
 
 | Mã hoá | Chiều (phần phân loại) | VIF lớn nhất | F1 LogReg | F1 HistGB |
 |---|---|---|---|---|
-| One-Hot | 627 | ∞ | **0,748** | không chạy được (quá lớn) |
-| One-Hot (bỏ cột đầu) | 617 | ∞ | **0,748** | không chạy được |
+| One-Hot | 627 | ∞ | **0,748** | không đánh giá (ma trận quá lớn) |
+| One-Hot (bỏ cột đầu) | 617 | ∞ | **0,748** | không đánh giá |
 | Ordinal | 10 | 3,72 | 0,675 | 0,794 |
 | Target (cross-fitting) | 10 | 2,26 | 0,714 | **0,796** |
 | Binary (high) + One-Hot (low) | 57 | ∞ | 0,719 | 0,793 |
@@ -142,6 +143,18 @@ Làm sai thứ tự (SMOTE trước khi chia tập) cho F1 ảo **0,885**, so v�
 | **LogReg, pipeline đầy đủ** | **0,7576** | **0,9068** |
 
 **Tiền xử lý gần như vô hình với mô hình cây** (chênh lệch nằm trong nhiễu) nhưng **quyết định** với mô hình tuyến tính: +0,074 F1 và +0,044 AUC.
+
+**Độ nhạy với các cột còn nghi rò rỉ** (mục 2.8, biến `sensitivity_results`):
+
+| Cột bị vô hiệu hoá | HistGB F1 | HistGB AUC | LogReg F1 | LogReg AUC |
+|---|---|---|---|---|
+| Không (giữ cả ba) | 0,7939 | 0,9337 | 0,7576 | 0,9068 |
+| `required_car_parking_spaces` | 0,7820 | 0,9254 | 0,7422 | 0,8954 |
+| `booking_changes` | 0,7866 | 0,9314 | 0,7548 | 0,9048 |
+| `country` | 0,7449 | 0,8947 | 0,7239 | 0,8767 |
+| **Cả ba** | **0,7278** | **0,8777** | **0,7126** | **0,8586** |
+
+Nếu ba cột này được ghi nhận sau thời điểm đặt phòng, hiệu năng thực tế gần với F1 0,73 hơn là 0,79.
 
 ---
 
@@ -199,7 +212,7 @@ Không phương pháp gộp từ nào cải thiện F1, dù Snowball giảm từ
 | TF-IDF 1-gram | 46.858 | 99,70% | 0,065 / 0,062 | 0,003 | 0,8938 |
 | **TF-IDF 1–2-gram** | 429.668 | 99,93% | 0,023 / 0,022 | 0,001 | **0,8974** |
 | TF-IDF 1–3-gram | 908.409 | 99,95% | 0,015 / 0,014 | 0,001 | 0,8956 |
-| Word2Vec (trung bình) | 100 | 0% | 0,961 / 0,958 | 0,056 | 0,8392 |
+| Word2Vec (trung bình) | 100 | 0% | 0,961 / 0,958 | 0,055 | 0,8348 |
 
 Silhouette gần 0 ở mọi biểu diễn, nhưng F1 vẫn khoảng 0,89: cảm xúc nằm ở một số ít chiều mà bộ phân loại tuyến tính tìm được, còn khoảng cách toàn cục bị từ về chủ đề lấn át.
 Bigram giúp (+0,004), trigram không giúp thêm.
@@ -261,7 +274,8 @@ Với $n \approx 119.000$ (bảng) và 25.000 (văn bản), kiểm định có l
 
 | Dạng rò rỉ | Chỗ gặp | Đo được |
 |---|---|---|
-| Cột chứa thông tin tương lai | `reservation_status`, `assigned_room_type` | Độ chính xác 100% nếu giữ |
+| Cột chứa thông tin tương lai | `reservation_status`, `assigned_room_type` | `reservation_status` cho độ chính xác 100% nếu giữ |
+| Cột nghi cập nhật sau khi đặt | `required_car_parking_spaces`, `booking_changes`, `country` | Chênh tới 0,066 F1 (mục 2.8) |
 | Dòng trùng giữa train và test | 31.994 dòng bảng; 123 review văn bản | +0,021 F1 ảo (bảng) |
 | Rò rỉ nhãn khi mã hoá | Target Encoding không cross-fitting | Chênh lệch train − validation lớn hơn |
 | Resample trước khi chia | SMOTE trước khi chia | F1 ảo 0,885 so với 0,711 |
@@ -272,12 +286,12 @@ Với $n \approx 119.000$ (bảng) và 25.000 (văn bản), kiểm định có l
 
 | Kỹ thuật | Chi phí | Lợi ích |
 |---|---|---|
-| MICE so với kNN | 0,27 s so với 5,4 s (10.000 dòng) | MICE tốt hơn |
-| Lemmatization theo từ loại | 42 s (10 tiến trình) | Không cải thiện F1 |
-| Sentence Transformer | ≈ 7,5 phút cho 12.000 review | Kém TF-IDF (vài giây) |
+| MICE so với kNN | 0,45 s so với 7–8 s (10.000 dòng) | MICE tốt hơn |
+| Lemmatization theo từ loại | ≈ 34 s (10 tiến trình) | Không cải thiện F1 |
+| Sentence Transformer | ≈ 4,5 phút cho 12.000 review | Kém TF-IDF (vài giây) |
 | TF-IDF 1–3-gram | Số chiều gấp đôi 1–2-gram | Không cải thiện thêm |
-| RFECV | ≈ 2 phút | Cho kết quả gần với quy tắc 1-SE |
-| One-Hot đầy đủ | 627 cột, không chạy được với HistGB | Chỉ có lợi cho mô hình tuyến tính |
+| RFECV | ≈ 1,5 phút | Cho kết quả gần với quy tắc 1-SE |
+| One-Hot đầy đủ | 627 cột, quá lớn để đánh giá với HistGB | Chỉ có lợi cho mô hình tuyến tính |
 
 Mô hình đơn giản và rẻ thường **ngang hoặc tốt hơn** phương án đắt tiền hơn trên hai tập này.
 
@@ -295,6 +309,8 @@ Mô hình đơn giản và rẻ thường **ngang hoặc tốt hơn** phương �
 
 ## 5.5 Hạn chế và nhận xét phê bình
 
+- **Cột còn nghi rò rỉ:** `required_car_parking_spaces`, `booking_changes`, `country` được giữ trong kết quả chính vì không đủ bằng chứng để loại. Đây là hạn chế lớn nhất của phần (a); mục 2.8 cho thấy chênh lệch tới 0,066 F1.
+- **Tính tất định:** chạy lại toàn bộ từ bản sao mới của repository cho cùng kết quả, trừ thời gian chạy và Word2Vec đa luồng (dao động ở chữ số thập phân thứ ba).
 - **Mẫu con:** nhiều thí nghiệm nặng chạy trên mẫu con có seed cố định (10.000 dòng cho điền khuyết, 20.000 điểm duy nhất cho ngoại lai, 20.000 dòng cho chọn đặc trưng, 3.000–10.000 điểm cho trực quan hoá, 12.000 review cho Sentence Transformer). Kết quả có thể thay đổi với mẫu lớn hơn.
 - **Thiếu MCAR nhân tạo:** thí nghiệm điền khuyết đo độ chính xác trên MCAR nhân tạo, trong khi thiếu thật là MAR và có cấu trúc. Điểm này được xử lý bằng cách không điền số cho `agent`, `company`.
 - **Cross-validation lạc quan:** dòng trùng (đã xử lý bằng chia nhóm) và review cùng phim (chưa xử lý được vì không có mã phim) làm điểm CV cao hơn điểm thật. Chênh lệch giữa các phương án vẫn đáng tin hơn giá trị tuyệt đối.
@@ -303,13 +319,13 @@ Mô hình đơn giản và rẻ thường **ngang hoặc tốt hơn** phương �
 - **Thư viện ngoài danh sách:** UMAP, gensim, tokenizers, sentence-transformers, wordcloud, kagglehub, datasets là các thư viện đề bài nêu tên kỹ thuật hoặc cần để tải dữ liệu. Little's MCAR test và Binary Encoding được tự cài đặt vì không có trong thư viện được phép.
 - **Kiểm định ghép cặp trên 5 fold** chỉ mang tính gợi ý.
 - **Không thử lại nhiều seed** cho toàn bộ chuỗi thí nghiệm (chỉ điền khuyết lặp 3 lần); khoảng tin cậy dựa trên độ lệch chuẩn giữa các fold.
-- **Thời gian chạy:** notebook Chương 2 chạy khoảng 29 phút và Chương 4 khoảng 15–22 phút trên CPU 16 nhân. Book hiển thị output đã lưu sẵn.
+- **Thời gian chạy:** notebook Chương 2 và Chương 4 mỗi chương chạy khoảng 17–29 phút trên CPU 16 nhân, tuỳ tải của máy. Book hiển thị output đã lưu sẵn.
 
 ---
 
 ## 5.6 Bài học và đề xuất cho bài toán thực tế
 
-1. **Tìm rò rỉ trước, tối ưu sau.** Hỏi "thông tin này có tồn tại tại thời điểm dự đoán không?" cho từng cột, và kiểm tra trùng lặp giữa các tập. Chi phí gần bằng 0, tác động lớn hơn mọi kỹ thuật khác cộng lại.
+1. **Tìm rò rỉ trước, tối ưu sau.** Hỏi "thông tin này có tồn tại tại thời điểm dự đoán không?" cho từng cột, và kiểm tra trùng lặp giữa các tập. Chi phí rất thấp, trong khi tác động lên con số báo cáo có thể rất lớn (0,711 so với 0,885 khi resample sai thứ tự; 100% độ chính xác ảo nếu giữ cột lộ nhãn).
 2. **Chia tập trước, đặt mọi bước học tham số vào `Pipeline`.** Chia theo nhóm khi có dòng trùng hoặc nhóm tự nhiên (phim, khách hàng).
 3. **Hiểu cơ chế thiếu dữ liệu trước khi điền.** Thiếu có cấu trúc (không áp dụng) nên giữ thành một hạng riêng thay vì điền một giá trị giả.
 4. **Đừng xoá ngoại lai máy móc.** Kẹp giá trị (winsorize) hoặc giữ nguyên, rồi kiểm chứng bằng mô hình.

@@ -54,7 +54,7 @@ jupyter-book build --html        # kết quả ở book/_build/html
 jupyter-book start               # hoặc xem trực tiếp tại http://localhost:3000
 ```
 
-Thời gian chạy tham khảo trên CPU 16 nhân, không GPU: Chương 1 khoảng 1 phút, Chương 2 khoảng 29 phút, Chương 3 khoảng 1,5 phút, Chương 4 khoảng 15–22 phút (lần đầu thêm khoảng 7,5 phút để mã hoá Sentence Transformer, sau đó dùng bộ nhớ đệm trong `data/processed/`).
+Thời gian chạy tham khảo trên CPU 16 nhân, không GPU: Chương 1 khoảng 2 phút, Chương 2 khoảng 17–29 phút, Chương 3 khoảng 1–2 phút, Chương 4 khoảng 18 phút (gồm khoảng 4,5 phút mã hoá Sentence Transformer ở lần chạy đầu, sau đó dùng bộ nhớ đệm trong `data/processed/`).
 Lần chạy đầu cần Internet để tải dữ liệu (Kaggle, Hugging Face) và mô hình `all-MiniLM-L6-v2`.
 
 Notebook được commit kèm output. Khi push lên nhánh `main`, GitHub Actions build HTML từ các output này và xuất bản lên GitHub Pages; CI không chạy lại notebook.
